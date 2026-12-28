@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yonathan Developer | Company Portal</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#111a2e;--blue:#315efb;--bg:#f3f5f9;--line:#e5e9f0;--muted:#748096;--green:#0d9668}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#182238}
+button,input,select,textarea{font:inherit}
+button{border:0;padding:11px 15px;border-radius:9px;background:var(--blue);color:white;cursor:pointer;font-weight:bold}
+button.secondary{background:#e9eefb;color:#2948b8}
+button.danger{background:#fee9e9;color:#b42318}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d9dfeb;border-radius:9px;margin:6px 0 12px;background:white}
+textarea{min-height:80px}
+label{font-size:13px;font-weight:bold}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.authbox{width:min(440px,100%);background:white;padding:28px;border-radius:18px;box-shadow:0 15px 45px #0000000b}
+.brand{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.brand span{color:var(--blue)}
+.authbox button{width:100%;margin-top:10px}
+.authbox a{color:var(--blue);cursor:pointer;font-weight:bold}
+.app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:235px;background:var(--navy);color:white;padding:22px 16px}
+.sidebar .brand{padding:0 8px 24px}
+.navbtn{display:block;width:100%;text-align:left;background:transparent;color:#cbd3e3;margin:4px 0}
+.navbtn.active,.navbtn:hover{background:#263650;color:white}
+.main{margin-left:235px;padding:28px;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+.top h1{margin:0;font-size:27px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:17px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.stat strong{font-size:30px;display:block;margin-bottom:5px}
+.stat small{color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:12px 9px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-size:12px}
+.tag{display:inline-block;background:#fff4dc;color:#8b5b00;padding:5px 9px;border-radius:20px;font-size:12px}
+.tag.ok{background:#e3f7ee;color:#08744e}
+.mobilebar{display:none}
+#qrbox{padding:12px;background:white;display:inline-block;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+#reader{max-width:420px;margin-top:15px}
+@media(max-width:800px){
+ .sidebar{display:none}
+ .main{margin:0;padding:17px 14px 90px}
+ .grid{grid-template-columns:1fr 1fr}
+ .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:5;padding:7px;justify-content:space-around}
+ .mobilebar button{background:transparent;color:#182238;font-size:11px;padding:9px 5px;flex:1}
+ .mobilebar button.active{background:#edf1ff;color:var(--blue)}
+}
+@media(max-width:450px){
+ .grid,.formgrid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .top{align-items:flex-start;flex-direction:column}
+ .top button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="auth">
+<div class="authbox">
+<div class="brand">YONATHAN <span>DEVELOPER</span></div>
+<p class="muted">Company Management Portal</p>
+
+<div id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" placeholder="Masukkan email">
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Masukkan password">
+<button onclick="login()">Masuk ke aplikasi</button>
+<p>Belum punya akun? <a onclick="showRegister()">Daftar karyawan</a></p>
+<hr>
+<p class="muted">Akun demo pemilik:<br>owner@yd.com / owner123</p>
+<p class="muted">Akun demo admin:<br>admin@yd.com / admin123</p>
+</div>
+
+<div id="registerForm" class="hidden">
+<h3>Registrasi Karyawan</h3>
+<label>Nama lengkap</label>
+<input id="regName" placeholder="Nama lengkap">
+<label>Email</label>
+<input id="regEmail" type="email" placeholder="Email">
+<label>Password</label>
+<input id="regPassword" type="password" placeholder="Minimal 6 karakter">
+<button onclick="register()">Buat akun</button>
+<p><a onclick="showLogin()">Kembali ke login</a></p>
+</div>
+</div>
+</div>
+
+<div id="app" class="app">
+<aside class="sidebar">
+<div class="brand">YONATHAN <span>DEVELOPER</span></div>
+<div id="navigation"></div>
+<hr>
+<p id="sidebarUser" class="muted"></p>
+<button class="secondary" style="width:100%" onclick="logout()">Keluar</button>
+</aside>
+
+<main class="main">
+<div class="top">
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<p id="welcome" class="muted"></p>
+</div>
+<button class="secondary" onclick="logout()">Keluar</button>
+</div>
+<div id="content"></div>
+</main>
+<div id="mobileNav" class="mobilebar"></div>
+</div>
+
+<script>
+const DBKEY="yonathan_developer_portal";
+let db=JSON.parse(localStorage.getItem(DBKEY)||"null");
+let currentUser=null;
+let scanner=null;
+
+if(!db){
+ db={
+  users:[
+   {id:1,name:"Pemilik",email:"owner@yd.com",password:"owner123",role:"owner"},
+   {id:2,name:"Admin",email:"admin@yd.com",password:"admin123",role:"admin"}
+  ],
+  tasks:[],
+  attendance:[],
+  requests:[],
+  nextId:3
+ };
+ saveDB();
+}
+
+function saveDB(){
+ localStorage.setItem(DBKEY,JSON.stringify(db));
+}
+function el(id){
+ return document.getElementById(id);
+}
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function roleName(role){
+ return role==="owner"?"Pemilik":role==="admin"?"Admin":"Karyawan";
+}
+function showRegister(){
+ el("loginForm").classList.add("hidden");
+ el("registerForm").classList.remove("hidden");
+}
+function showLogin(){
+ el("registerForm").classList.add("hidden");
+ el("loginForm").classList.remove("hidden");
+}
+function login(){
+ const mail=el("loginEmail").value.trim().toLowerCase();
+ const pass=el("loginPassword").value;
+ const user=db.users.find(u=>u.email.toLowerCase()===mail&&u.password===pass);
+ if(!user)return alert("Email atau password salah.");
+ currentUser=user;
+ startApp();
+}
+function register(){
+ const name=el("regName").value.trim();
+ const email=el("regEmail").value.trim().toLowerCase();
+ const password=el("regPassword").value;
+ if(!name||!email||password.length<6)return alert("Lengkapi data. Password minimal 6 karakter.");
+ if(db.users.some(u=>u.email.toLowerCase()===email))return alert("Email sudah digunakan.");
+ currentUser={id:db.nextId++,name,email,password,role:"employee"};
+ db.users.push(currentUser);
+ saveDB();
+ startApp();
+}
+function startApp(){
+ el("loginPage").style.display="none";
+ el("app").style.display="block";
+ el("welcome").textContent="Selamat datang, "+currentUser.name;
+ el("sidebarUser").textContent=currentUser.name+" · "+roleName(currentUser.role);
+ buildNavigation();
+ openPage("Dashboard");
+}
+function buildNavigation(){
+ const nav=el("navigation");
+ const mobile=el("mobileNav");
+ nav.innerHTML="";
+ mobile.innerHTML="";
+ let pages=["Dashboard","Tugas","Absensi","Pengajuan"];
+ if(currentUser.role!=="employee")pages.push("Karyawan");
+
+ pages.forEach(p=>{
+  const b=document.createElement("button");
+  b.className="navbtn";
+  b.textContent=p;
+  b.onclick=()=>openPage(p);
+  nav.appendChild(b);
+
+  const m=document.createElement("button");
+  m.textContent=p==="Dashboard"?"⌂ "+p:p;
+  m.onclick=()=>openPage(p);
+  mobile.appendChild(m);
+ });
+}
+function openPage(page){
+ el("pageTitle").textContent=page;
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.textContent===page));
+ document.querySelectorAll(".mobilebar button").forEach(b=>b.classList.toggle("active",b.textContent.includes(page)));
+ stopScanner();
+ if(page==="Dashboard")dashboard();
+ if(page==="Tugas")tasks();
+ if(page==="Absensi")attendance();
+ if(page==="Pengajuan")requests();
+ if(page==="Karyawan")employees();
+}
+function panel(title,body){
+ return `<section class="panel"><h3>${title}</h3>${body}</section>`;
+}
+function table(headers,rows){
+ return `<div class="tablewrap"><table>
+ <thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+ <tbody>${rows.length?rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${headers.length}">Belum ada data.</td></tr>`}</tbody>
+ </table></div>`;
+}
+function dashboard(){
+ const mine=db.tasks.filter(t=>t.user===currentUser.id);
+ const attendanceMine=db.attendance.filter(a=>a.user===currentUser.id);
+ el("content").innerHTML=`
+ <div class="grid">
+ <section class="panel stat"><strong>${currentUser.role==="employee"?mine.length:db.tasks.length}</strong><small>Jumlah tugas</small></section>
+ <section class="panel stat"><strong>${currentUser.role==="employee"?mine.filter(t=>t.status==="Selesai").length:db.tasks.filter(t=>t.status==="Selesai").length}</strong><small>Tugas selesai</small></section>
+ <section class="panel stat"><strong>${currentUser.role==="employee"?attendanceMine.length:db.attendance.length}</strong><small>Catatan absensi</small></section>
+ </div>
+ ${panel("Ringkasan aktivitas","<p>Selamat datang di sistem internal Yonathan Developer.</p><p class='muted'>Gunakan menu untuk mengelola tugas, absensi, pengajuan, dan karyawan.</p>")}
+ `;
+}
+function tasks(){
+ const manager=currentUser.role!=="employee";
+ let html="";
+ if(manager){
+  const workers=db.users.filter(u=>u.role==="employee");
+  html+=`<h3>Buat tugas baru</h3>
+  <div class="formgrid">
+   <div><label>Judul tugas</label><input id="taskTitle" placeholder="Judul tugas"></div>
+   <div><label>Karyawan</label><select id="taskUser">${workers.map(u=>`<option value="${u.id}">${safe(u.name)}</option>`).join("")}</select></div>
+   <div class="full"><label>Deskripsi</label><textarea id="taskDesc"></textarea></div>
+   <div class="full"><button onclick="addTask()">Berikan tugas</button></div>
+  </div><hr>`;
+ }
+ const list=db.tasks.filter(t=>manager||t.user===currentUser.id);
+ const rows=list.map(t=>{
+  let worker=db.users.find(u=>u.id===t.user);
+  let action="—";
+  if(!manager&&t.status==="Dikerjakan")action=`<button onclick="submitTask(${t.id})">Ajukan selesai</button>`;
+  if(manager&&t.status==="Menunggu leader")action=`<button onclick="leaderApprove(${t.id})">Setujui leader</button>`;
+  if(currentUser.role==="owner"&&t.status==="Menunggu owner")action=`<button onclick="ownerApprove(${t.id})">Setujui owner</button>`;
+  return [safe(t.title),safe(worker?.name||"-"),`<span class="tag ${t.status==="Selesai"?"ok":""}">${t.status}</span>`,action];
+ });
+ el("content").innerHTML=panel("Manajemen tugas",html+table(["Tugas","Karyawan","Status","Aksi"],rows));
+}
+function addTask(){
+ const title=el("taskTitle").value.trim();
+ if(!title)return alert("Isi judul tugas.");
+ const user=Number(el("taskUser").value);
+ if(!user)return alert("Belum ada akun karyawan.");
+ db.tasks.push({id:Date.now(),title,desc:el("taskDesc").value,user,status:"Dikerjakan"});
+ saveDB();tasks();
+}
+function submitTask(id){
+ const t=db.tasks.find(x=>x.id===id);
+ if(t&&t.user===currentUser.id){t.status="Menunggu leader";saveDB();tasks();}
+}
+function leaderApprove(id){
+ const t=db.tasks.find(x=>x.id===id);
+ if(t&&currentUser.role!=="employee"){t.status="Menunggu owner";saveDB();tasks();}
+}
+function ownerApprove(id){
+ const t=db.tasks.find(x=>x.id===id);
+ if(t&&currentUser.role==="owner"){t.status="Selesai";saveDB();tasks();}
+}
+function attendance(){
+ if(currentUser.role==="employee"){
+  const history=db.attendance.filter(a=>a.user===currentUser.id);
+  el("content").innerHTML=panel("Absensi karyawan",`
+   <p>Scan QR yang ditampilkan admin menggunakan kamera HP.</p>
+   <button onclick="scanQR()">Buka kamera</button>
+   <button class="secondary" onclick="stopScanner()">Tutup kamera</button>
+   <div id="reader"></div><p id="scanResult" class="muted"></p>
+  `)+panel("Riwayat absensi",table(["Jenis","Waktu"],history.map(a=>[a.type,safe(a.time)])));
+ }else{
+  const history=db.attendance.map(a=>[safe(db.users.find(u=>u.id===a.user)?.name||"-"),a.type,safe(a.time)]);
+  el("content").innerHTML=panel("QR absensi",`
+   <p>Pilih QR untuk ditampilkan kepada karyawan.</p>
+   <button onclick="makeQR('Masuk')">QR Check-in</button>
+   <button onclick="makeQR('Pulang')">QR Check-out</button>
+   <div id="qrbox"></div><p id="qrInfo" class="muted"></p>
+  `)+panel("Riwayat absensi",table(["Nama","Jenis","Waktu"],history));
+ }
+}
+function makeQR(type){
+ const box=el("qrbox");
+ box.innerHTML="";
+ if(!window.QRCode)return alert("QR library gagal dimuat. Periksa internet.");
+ const token="YD|"+type+"|"+new Date().toISOString().slice(0,10);
+ new QRCode(box,{text:token,width:210,height:210});
+ el("qrInfo").textContent="QR "+type+" · tanggal "+new Date().toLocaleDateString("id-ID");
+}
+function scanQR(){
+ if(!window.Html5Qrcode)return alert("Library kamera belum termuat. Periksa koneksi internet.");
+ const reader=el("reader");
+ scanner=new Html5Qrcode("reader");
+ scanner.start(
+  {facingMode:"environment"},
+  {fps:10,qrbox:{width:230,height:230}},
+  decoded=>{
+   const parts=decoded.split("|");
+   const today=new Date().toISOString().slice(0,10);
+   if(parts.length!==3||parts[0]!=="YD"||parts[2]!==today||!["Masuk","Pulang"].includes(parts[1])){
+    el("scanResult").textContent="QR tidak valid.";
+    return;
+   }
+   db.attendance.push({user:currentUser.id,type:parts[1],time:new Date().toLocaleString("id-ID")});
+   saveDB();
+   stopScanner();
+   attendance();
+   alert("Absensi "+parts[1]+" tercatat.");
+  },
+  ()=>{}
+ ).catch(()=>alert("Kamera gagal dibuka. Gunakan HTTPS atau localhost dan izinkan akses kamera."));
+}
+function stopScanner(){
+ if(scanner){
+  const old=scanner;
+  scanner=null;
+  old.stop().then(()=>old.clear()).catch(()=>{});
+ }
+}
+function requests(){
+ const manager=currentUser.role!=="employee";
+ let form="";
+ if(!manager){
+  form=`<h3>Buat pengajuan</h3>
+  <div class="formgrid">
+   <div><label>Jenis</label><select id="reqType"><option>Izin</option><option>Cuti</option><option>Lembur</option></select></div>
+   <div><label>Tanggal</label><input id="reqDate" type="date"></div>
+   <div class="full"><label>Keterangan</label><textarea id="reqReason"></textarea></div>
+   <div class="full"><button onclick="addRequest()">Kirim pengajuan</button></div>
+  </div><hr>`;
+ }
+ const list=db.requests.filter(r=>manager||r.user===currentUser.id);
+ const rows=list.map(r=>{
+  const u=db.users.find(x=>x.id===r.user);
+  const action=manager&&r.status==="Menunggu"?`<button onclick="approveRequest(${r.id})">Setujui</button>`:"—";
+  return [safe(u?.name||"-"),r.type,safe(r.date),safe(r.reason),r.status,action];
+ });
+ el("content").innerHTML=panel("Pengajuan izin, cuti, dan lembur",form+table(["Nama","Jenis","Tanggal","Alasan","Status","Aksi"],rows));
+}
+function addRequest(){
+ const date=el("reqDate").value;
+ const reason=el("reqReason").value.trim();
+ if(!date||!reason)return alert("Lengkapi tanggal dan keterangan.");
+ db.requests.push({id:Date.now(),user:currentUser.id,type:el("reqType").value,date,reason,status:"Menunggu"});
+ saveDB();requests();
+}
+function approveRequest(id){
+ if(currentUser.role==="employee")return;
+ const r=db.requests.find(x=>x.id===id);
+ if(r){r.status="Disetujui";saveDB();requests();}
+}
+function employees(){
+ if(currentUser.role==="employee")return;
+ const rows=db.users.map(u=>[
+  safe(u.name),safe(u.email),
+  `<span class="tag">${roleName(u.role)}</span>`
+ ]);
+ el("content").innerHTML=panel("Daftar karyawan",table(["Nama","Email","Peran"],rows));
+}
+function logout(){
+ stopScanner();
+ currentUser=null;
+ el("app").style.display="none";
+ el("loginPage").style.display="grid";
+ showLogin();
+}
+</script>
+</body>
+</html>
