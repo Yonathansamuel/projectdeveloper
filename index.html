@@ -5,56 +5,181 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yonathan Developer | Company Portal</title>
+
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
 <style>
-:root{--navy:#111a2e;--blue:#315efb;--bg:#f3f5f9;--line:#e5e9f0;--muted:#748096;--green:#0d9668}
+:root{
+ --navy:#111a2e;
+ --blue:#315efb;
+ --bg:#f3f5f9;
+ --line:#e5e9f0;
+ --muted:#748096;
+ --green:#0d9668;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#182238}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:#182238;
+}
 button,input,select,textarea{font:inherit}
-button{border:0;padding:11px 15px;border-radius:9px;background:var(--blue);color:white;cursor:pointer;font-weight:bold}
+button{
+ border:0;
+ padding:11px 15px;
+ border-radius:9px;
+ background:var(--blue);
+ color:white;
+ cursor:pointer;
+ font-weight:bold;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.secondary{background:#e9eefb;color:#2948b8}
 button.danger{background:#fee9e9;color:#b42318}
-input,select,textarea{width:100%;padding:11px;border:1px solid #d9dfeb;border-radius:9px;margin:6px 0 12px;background:white}
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ border:1px solid #d9dfeb;
+ border-radius:9px;
+ margin:6px 0 12px;
+ background:white;
+}
 textarea{min-height:80px}
 label{font-size:13px;font-weight:bold}
 .hidden{display:none!important}
 .muted{color:var(--muted);font-size:13px}
-.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
-.authbox{width:min(440px,100%);background:white;padding:28px;border-radius:18px;box-shadow:0 15px 45px #0000000b}
+.auth{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:20px;
+}
+.authbox{
+ width:min(440px,100%);
+ background:white;
+ padding:28px;
+ border-radius:18px;
+ box-shadow:0 15px 45px #0000000b;
+}
 .brand{font-size:22px;font-weight:900;letter-spacing:-.5px}
 .brand span{color:var(--blue)}
 .authbox button{width:100%;margin-top:10px}
 .authbox a{color:var(--blue);cursor:pointer;font-weight:bold}
 .app{display:none;min-height:100vh}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:235px;background:var(--navy);color:white;padding:22px 16px}
+.sidebar{
+ position:fixed;
+ left:0;
+ top:0;
+ bottom:0;
+ width:235px;
+ background:var(--navy);
+ color:white;
+ padding:22px 16px;
+ overflow-y:auto;
+}
 .sidebar .brand{padding:0 8px 24px}
-.navbtn{display:block;width:100%;text-align:left;background:transparent;color:#cbd3e3;margin:4px 0}
+.navbtn{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:transparent;
+ color:#cbd3e3;
+ margin:4px 0;
+}
 .navbtn.active,.navbtn:hover{background:#263650;color:white}
 .main{margin-left:235px;padding:28px;max-width:1500px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+.top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
+ gap:12px;
+}
 .top h1{margin:0;font-size:27px}
-.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:17px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.panel{
+ background:white;
+ border:1px solid var(--line);
+ border-radius:15px;
+ padding:20px;
+ margin-bottom:17px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+}
 .stat strong{font-size:30px;display:block;margin-bottom:5px}
 .stat small{color:var(--muted)}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formgrid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
 .full{grid-column:1/-1}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:550px}
-th,td{padding:12px 9px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th,td{
+ padding:12px 9px;
+ text-align:left;
+ border-bottom:1px solid var(--line);
+ font-size:14px;
+}
 th{color:var(--muted);font-size:12px}
-.tag{display:inline-block;background:#fff4dc;color:#8b5b00;padding:5px 9px;border-radius:20px;font-size:12px}
+.tag{
+ display:inline-block;
+ background:#fff4dc;
+ color:#8b5b00;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:12px;
+}
 .tag.ok{background:#e3f7ee;color:#08744e}
 .mobilebar{display:none}
-#qrbox{padding:12px;background:white;display:inline-block;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+#qrbox{
+ padding:12px;
+ background:white;
+ display:inline-block;
+ border:1px solid var(--line);
+ border-radius:10px;
+ margin-top:12px;
+ min-width:260px;
+ min-height:260px;
+ text-align:center;
+}
 #reader{max-width:420px;margin-top:15px}
+.qr-layout{text-align:center}
+.qr-layout h2{margin-bottom:5px}
+.qr-countdown{font-size:28px;font-weight:bold;color:var(--blue)}
+.status-message{padding:10px;border-radius:8px;background:#edf1ff;margin-top:10px}
 @media(max-width:800px){
  .sidebar{display:none}
  .main{margin:0;padding:17px 14px 90px}
  .grid{grid-template-columns:1fr 1fr}
- .mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:5;padding:7px;justify-content:space-around}
- .mobilebar button{background:transparent;color:#182238;font-size:11px;padding:9px 5px;flex:1}
+ .mobilebar{
+  display:flex;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  border-top:1px solid var(--line);
+  z-index:5;
+  padding:7px;
+  justify-content:space-around;
+ }
+ .mobilebar button{
+  background:transparent;
+  color:#182238;
+  font-size:11px;
+  padding:9px 5px;
+  flex:1;
+ }
  .mobilebar button.active{background:#edf1ff;color:var(--blue)}
 }
 @media(max-width:450px){
@@ -65,331 +190,1036 @@ th{color:var(--muted);font-size:12px}
 }
 </style>
 </head>
+
 <body>
 
+<!-- LOGIN -->
 <div id="loginPage" class="auth">
-<div class="authbox">
-<div class="brand">YONATHAN <span>DEVELOPER</span></div>
-<p class="muted">Company Management Portal</p>
+ <div class="authbox">
+  <div class="brand">YONATHAN <span>DEVELOPER</span></div>
+  <p class="muted">Company Management Portal</p>
 
-<div id="loginForm">
-<label>Email</label>
-<input id="loginEmail" type="email" placeholder="Masukkan email">
-<label>Password</label>
-<input id="loginPassword" type="password" placeholder="Masukkan password">
-<button onclick="login()">Masuk ke aplikasi</button>
-<p>Belum punya akun? <a onclick="showRegister()">Daftar karyawan</a></p>
-<hr>
-<p class="muted">Akun demo pemilik:<br>owner@yd.com / owner123</p>
-<p class="muted">Akun demo admin:<br>admin@yd.com / admin123</p>
+  <div id="loginForm">
+   <label>Email</label>
+   <input id="loginEmail" type="email" placeholder="Masukkan email">
+
+   <label>Password</label>
+   <input id="loginPassword" type="password" placeholder="Masukkan password">
+
+   <button onclick="login()">Masuk ke aplikasi</button>
+
+   <p>Belum punya akun? <a onclick="showRegister()">Daftar karyawan</a></p>
+  </div>
+
+  <div id="registerForm" class="hidden">
+   <h3>Registrasi Karyawan</h3>
+
+   <label>Nama lengkap</label>
+   <input id="regName" placeholder="Nama lengkap">
+
+   <label>Email</label>
+   <input id="regEmail" type="email" placeholder="Email">
+
+   <label>Password</label>
+   <input id="regPassword" type="password" placeholder="Minimal 6 karakter">
+
+   <button onclick="register()">Buat akun</button>
+   <p><a onclick="showLogin()">Kembali ke login</a></p>
+  </div>
+ </div>
 </div>
 
-<div id="registerForm" class="hidden">
-<h3>Registrasi Karyawan</h3>
-<label>Nama lengkap</label>
-<input id="regName" placeholder="Nama lengkap">
-<label>Email</label>
-<input id="regEmail" type="email" placeholder="Email">
-<label>Password</label>
-<input id="regPassword" type="password" placeholder="Minimal 6 karakter">
-<button onclick="register()">Buat akun</button>
-<p><a onclick="showLogin()">Kembali ke login</a></p>
-</div>
-</div>
-</div>
-
+<!-- APLIKASI -->
 <div id="app" class="app">
-<aside class="sidebar">
-<div class="brand">YONATHAN <span>DEVELOPER</span></div>
-<div id="navigation"></div>
-<hr>
-<p id="sidebarUser" class="muted"></p>
-<button class="secondary" style="width:100%" onclick="logout()">Keluar</button>
-</aside>
 
-<main class="main">
-<div class="top">
-<div>
-<h1 id="pageTitle">Dashboard</h1>
-<p id="welcome" class="muted"></p>
-</div>
-<button class="secondary" onclick="logout()">Keluar</button>
-</div>
-<div id="content"></div>
-</main>
-<div id="mobileNav" class="mobilebar"></div>
+ <aside class="sidebar">
+  <div class="brand">YONATHAN <span>DEVELOPER</span></div>
+  <div id="navigation"></div>
+  <hr>
+  <p id="sidebarUser" class="muted"></p>
+  <button class="secondary" style="width:100%" onclick="logout()">Keluar</button>
+ </aside>
+
+ <main class="main">
+  <div class="top">
+   <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <p id="welcome" class="muted"></p>
+   </div>
+   <button class="secondary" onclick="logout()">Keluar</button>
+  </div>
+
+  <div id="content"></div>
+ </main>
+
+ <div id="mobileNav" class="mobilebar"></div>
 </div>
 
 <script>
-const DBKEY="yonathan_developer_portal";
-let db=JSON.parse(localStorage.getItem(DBKEY)||"null");
-let currentUser=null;
-let scanner=null;
+// ========================================
+// FIREBASE CONFIGURATION
+// ========================================
 
-if(!db){
- db={
-  users:[
-   {id:1,name:"Pemilik",email:"owner@yd.com",password:"owner123",role:"owner"},
-   {id:2,name:"Admin",email:"admin@yd.com",password:"admin123",role:"admin"}
-  ],
-  tasks:[],
-  attendance:[],
-  requests:[],
-  nextId:3
- };
- saveDB();
-}
+const firebaseConfig = {
+ apiKey: "AIzaSyDSqwpz9ANraPRXyTXvgWMHPNcxakHCRzY",
+ authDomain: "yonathan-developer.firebaseapp.com",
+ projectId: "yonathan-developer",
+ storageBucket: "yonathan-developer.firebasestorage.app",
+ messagingSenderId: "888838202770",
+ appId: "1:888838202770:web:c20b2ab25441ddb0850d4b"
+};
 
-function saveDB(){
- localStorage.setItem(DBKEY,JSON.stringify(db));
-}
-function el(id){
- return document.getElementById(id);
-}
-function safe(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const store = firebase.firestore();
+
+// ========================================
+// GLOBAL VARIABLES
+// ========================================
+
+let db = {
+ users:[],
+ tasks:[],
+ attendance:[],
+ requests:[]
+};
+
+let currentUser = null;
+let scanner = null;
+let qrTimer = null;
+let countdownTimer = null;
+let activeQRType = null;
+let qrBusy = false;
+let registering = false;
+let authReady = false;
+
+const el = id => document.getElementById(id);
+
+const safe = value =>
+ String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  })[c]);
+
+const roleName = role =>
+ role === "owner" ? "Pemilik" :
+ role === "admin" ? "Admin" : "Karyawan";
+
+const isManager = () =>
+ currentUser && ["owner","admin"].includes(currentUser.role);
+
+function todayKey(){
+ const d = new Date();
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
 }
-function roleName(role){
- return role==="owner"?"Pemilik":role==="admin"?"Admin":"Karyawan";
-}
+
 function showRegister(){
  el("loginForm").classList.add("hidden");
  el("registerForm").classList.remove("hidden");
 }
+
 function showLogin(){
  el("registerForm").classList.add("hidden");
  el("loginForm").classList.remove("hidden");
 }
-function login(){
- const mail=el("loginEmail").value.trim().toLowerCase();
- const pass=el("loginPassword").value;
- const user=db.users.find(u=>u.email.toLowerCase()===mail&&u.password===pass);
- if(!user)return alert("Email atau password salah.");
- currentUser=user;
- startApp();
-}
-function register(){
- const name=el("regName").value.trim();
- const email=el("regEmail").value.trim().toLowerCase();
- const password=el("regPassword").value;
- if(!name||!email||password.length<6)return alert("Lengkapi data. Password minimal 6 karakter.");
- if(db.users.some(u=>u.email.toLowerCase()===email))return alert("Email sudah digunakan.");
- currentUser={id:db.nextId++,name,email,password,role:"employee"};
- db.users.push(currentUser);
- saveDB();
- startApp();
-}
-function startApp(){
- el("loginPage").style.display="none";
- el("app").style.display="block";
- el("welcome").textContent="Selamat datang, "+currentUser.name;
- el("sidebarUser").textContent=currentUser.name+" · "+roleName(currentUser.role);
- buildNavigation();
- openPage("Dashboard");
-}
-function buildNavigation(){
- const nav=el("navigation");
- const mobile=el("mobileNav");
- nav.innerHTML="";
- mobile.innerHTML="";
- let pages=["Dashboard","Tugas","Absensi","Pengajuan"];
- if(currentUser.role!=="employee")pages.push("Karyawan");
 
- pages.forEach(p=>{
-  const b=document.createElement("button");
-  b.className="navbtn";
-  b.textContent=p;
-  b.onclick=()=>openPage(p);
+// ========================================
+// ERROR HANDLING
+// ========================================
+
+function friendlyError(e){
+ const messages = {
+  "auth/email-already-in-use":"Email sudah digunakan.",
+  "auth/invalid-email":"Format email tidak valid.",
+  "auth/weak-password":"Password terlalu lemah.",
+  "auth/user-not-found":"Akun tidak ditemukan.",
+  "auth/wrong-password":"Password salah.",
+  "auth/invalid-credential":"Email atau password salah.",
+  "auth/operation-not-allowed":"Aktifkan Email/Password di Firebase Authentication.",
+  "permission-denied":"Akses ditolak. Periksa Firestore Security Rules.",
+  "unavailable":"Koneksi internet bermasalah."
+ };
+
+ return messages[e.code] || e.message || "Terjadi kesalahan.";
+}
+
+// ========================================
+// REGISTER & LOGIN
+// ========================================
+
+async function login(){
+ const mail = el("loginEmail").value.trim().toLowerCase();
+ const pass = el("loginPassword").value;
+
+ if(!mail || !pass){
+  return alert("Masukkan email dan password.");
+ }
+
+ try{
+  await auth.signInWithEmailAndPassword(mail,pass);
+ }catch(e){
+  alert("Login gagal: "+friendlyError(e));
+ }
+}
+
+async function register(){
+ const name = el("regName").value.trim();
+ const email = el("regEmail").value.trim().toLowerCase();
+ const password = el("regPassword").value;
+
+ if(!name || !email || password.length < 6){
+  return alert("Lengkapi data. Password minimal 6 karakter.");
+ }
+
+ if(registering) return;
+
+ registering = true;
+
+ try{
+  const cred = await auth.createUserWithEmailAndPassword(email,password);
+
+  await store.collection("users").doc(cred.user.uid).set({
+   name,
+   email,
+   role:"employee",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  alert("Pendaftaran berhasil. Akun karyawan sudah dibuat.");
+  el("regName").value = "";
+  el("regEmail").value = "";
+  el("regPassword").value = "";
+
+ }catch(e){
+  alert("Pendaftaran gagal: "+friendlyError(e));
+ }finally{
+  registering = false;
+ }
+}
+
+// ========================================
+// AUTH STATE
+// ========================================
+
+auth.onAuthStateChanged(async user=>{
+ if(!user){
+  if(registering) return;
+
+  currentUser = null;
+  stopQRRotation();
+  await stopScanner();
+
+  el("app").style.display = "none";
+  el("loginPage").style.display = "grid";
+  authReady = true;
+  return;
+ }
+
+ try{
+  // Tunggu proses registrasi selesai membuat profil.
+  let snap = await store.collection("users").doc(user.uid).get();
+
+  if(!snap.exists && registering){
+   await new Promise(resolve=>setTimeout(resolve,1000));
+   snap = await store.collection("users").doc(user.uid).get();
+  }
+
+  if(!snap.exists){
+   await auth.signOut();
+   return alert("Profil akun belum ditemukan di Firestore.");
+  }
+
+  currentUser = {
+   uid:user.uid,
+   ...snap.data()
+  };
+
+  await startApp();
+
+ }catch(e){
+  alert("Gagal memuat akun: "+friendlyError(e));
+  await auth.signOut();
+ }
+});
+
+// ========================================
+// LOAD DATA
+// ========================================
+
+async function loadData(){
+ const uid = currentUser.uid;
+
+ const userQuery = isManager()
+  ? store.collection("users").get()
+  : store.collection("users").doc(uid).get();
+
+ const taskQuery = isManager()
+  ? store.collection("tasks").get()
+  : store.collection("tasks").where("userId","==",uid).get();
+
+ const attendanceQuery = isManager()
+  ? store.collection("attendance").get()
+  : store.collection("attendance").where("userId","==",uid).get();
+
+ const requestQuery = isManager()
+  ? store.collection("requests").get()
+  : store.collection("requests").where("userId","==",uid).get();
+
+ const [us,ts,as,rs] = await Promise.all([
+  userQuery,
+  taskQuery,
+  attendanceQuery,
+  requestQuery
+ ]);
+
+ if(isManager()){
+  db.users = us.docs.map(d=>({id:d.id,...d.data()}));
+ }else{
+  db.users = us.exists ? [{id:us.id,...us.data()}] : [];
+ }
+
+ db.tasks = ts.docs.map(d=>({id:d.id,...d.data()}));
+ db.attendance = as.docs.map(d=>({id:d.id,...d.data()}));
+ db.requests = rs.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+// ========================================
+// START APPLICATION
+// ========================================
+
+async function startApp(){
+ await loadData();
+
+ el("loginPage").style.display = "none";
+ el("app").style.display = "block";
+
+ el("welcome").textContent = "Selamat datang, "+currentUser.name;
+ el("sidebarUser").textContent =
+  currentUser.name+" · "+roleName(currentUser.role);
+
+ buildNavigation();
+ await openPage("Dashboard");
+}
+
+function buildNavigation(){
+ const nav = el("navigation");
+ const mobile = el("mobileNav");
+
+ nav.innerHTML = "";
+ mobile.innerHTML = "";
+
+ let pages = ["Dashboard","Tugas","Absensi","Pengajuan"];
+
+ if(isManager()) pages.push("Karyawan");
+
+ pages.forEach(page=>{
+  const b = document.createElement("button");
+  b.className = "navbtn";
+  b.textContent = page;
+  b.onclick = ()=>openPage(page);
   nav.appendChild(b);
 
-  const m=document.createElement("button");
-  m.textContent=p==="Dashboard"?"⌂ "+p:p;
-  m.onclick=()=>openPage(p);
+  const m = document.createElement("button");
+  m.textContent = page==="Dashboard" ? "⌂ "+page : page;
+  m.onclick = ()=>openPage(page);
   mobile.appendChild(m);
  });
 }
-function openPage(page){
- el("pageTitle").textContent=page;
- document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.textContent===page));
- document.querySelectorAll(".mobilebar button").forEach(b=>b.classList.toggle("active",b.textContent.includes(page)));
- stopScanner();
- if(page==="Dashboard")dashboard();
- if(page==="Tugas")tasks();
- if(page==="Absensi")attendance();
- if(page==="Pengajuan")requests();
- if(page==="Karyawan")employees();
+
+// ========================================
+// PAGE NAVIGATION
+// ========================================
+
+async function openPage(page){
+ el("pageTitle").textContent = page;
+
+ document.querySelectorAll(".navbtn").forEach(b=>{
+  b.classList.toggle("active",b.textContent===page);
+ });
+
+ document.querySelectorAll(".mobilebar button").forEach(b=>{
+  b.classList.toggle("active",b.textContent.includes(page));
+ });
+
+ await stopScanner();
+
+ try{
+  await loadData();
+
+  if(page==="Dashboard") dashboard();
+  if(page==="Tugas") tasks();
+  if(page==="Absensi") attendance();
+  if(page==="Pengajuan") requests();
+  if(page==="Karyawan") employees();
+
+ }catch(e){
+  el("content").innerHTML =
+   panel("Gagal memuat data",`<p>${safe(friendlyError(e))}</p>`);
+ }
 }
+
 function panel(title,body){
- return `<section class="panel"><h3>${title}</h3>${body}</section>`;
+ return `<section class="panel"><h3>${safe(title)}</h3>${body}</section>`;
 }
+
 function table(headers,rows){
- return `<div class="tablewrap"><table>
- <thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
- <tbody>${rows.length?rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${headers.length}">Belum ada data.</td></tr>`}</tbody>
- </table></div>`;
+ return `
+ <div class="tablewrap">
+  <table>
+   <thead>
+    <tr>${headers.map(h=>`<th>${safe(h)}</th>`).join("")}</tr>
+   </thead>
+   <tbody>
+    ${
+     rows.length
+     ? rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")
+     : `<tr><td colspan="${headers.length}">Belum ada data.</td></tr>`
+    }
+   </tbody>
+  </table>
+ </div>`;
 }
+
+// ========================================
+// DASHBOARD
+// ========================================
+
 function dashboard(){
- const mine=db.tasks.filter(t=>t.user===currentUser.id);
- const attendanceMine=db.attendance.filter(a=>a.user===currentUser.id);
- el("content").innerHTML=`
- <div class="grid">
- <section class="panel stat"><strong>${currentUser.role==="employee"?mine.length:db.tasks.length}</strong><small>Jumlah tugas</small></section>
- <section class="panel stat"><strong>${currentUser.role==="employee"?mine.filter(t=>t.status==="Selesai").length:db.tasks.filter(t=>t.status==="Selesai").length}</strong><small>Tugas selesai</small></section>
- <section class="panel stat"><strong>${currentUser.role==="employee"?attendanceMine.length:db.attendance.length}</strong><small>Catatan absensi</small></section>
- </div>
- ${panel("Ringkasan aktivitas","<p>Selamat datang di sistem internal Yonathan Developer.</p><p class='muted'>Gunakan menu untuk mengelola tugas, absensi, pengajuan, dan karyawan.</p>")}
+ const mine = db.tasks.filter(t=>t.userId===currentUser.uid);
+ const attendanceMine = db.attendance.filter(a=>a.userId===currentUser.uid);
+
+ const taskList = isManager() ? db.tasks : mine;
+ const done = taskList.filter(t=>t.status==="Selesai").length;
+
+ el("content").innerHTML = `
+  <div class="grid">
+   <section class="panel stat">
+    <strong>${taskList.length}</strong>
+    <small>Jumlah tugas</small>
+   </section>
+
+   <section class="panel stat">
+    <strong>${done}</strong>
+    <small>Tugas selesai</small>
+   </section>
+
+   <section class="panel stat">
+    <strong>${isManager()?db.attendance.length:attendanceMine.length}</strong>
+    <small>Catatan absensi</small>
+   </section>
+  </div>
+
+  ${panel(
+   "Ringkasan aktivitas",
+   "<p>Selamat datang di sistem internal Yonathan Developer.</p>"+
+   "<p class='muted'>Data tersimpan online melalui Firebase.</p>"
+  )}
  `;
 }
+
+// ========================================
+// TASK MANAGEMENT
+// ========================================
+
 function tasks(){
- const manager=currentUser.role!=="employee";
- let html="";
- if(manager){
-  const workers=db.users.filter(u=>u.role==="employee");
-  html+=`<h3>Buat tugas baru</h3>
-  <div class="formgrid">
-   <div><label>Judul tugas</label><input id="taskTitle" placeholder="Judul tugas"></div>
-   <div><label>Karyawan</label><select id="taskUser">${workers.map(u=>`<option value="${u.id}">${safe(u.name)}</option>`).join("")}</select></div>
-   <div class="full"><label>Deskripsi</label><textarea id="taskDesc"></textarea></div>
-   <div class="full"><button onclick="addTask()">Berikan tugas</button></div>
-  </div><hr>`;
+ let html = "";
+
+ if(isManager()){
+  const workers = db.users.filter(u=>u.role==="employee");
+
+  html += `
+   <h3>Buat tugas baru</h3>
+
+   <div class="formgrid">
+    <div>
+     <label>Judul tugas</label>
+     <input id="taskTitle" placeholder="Judul tugas">
+    </div>
+
+    <div>
+     <label>Karyawan</label>
+     <select id="taskUser">
+      ${
+       workers.map(u=>
+        `<option value="${safe(u.id)}">${safe(u.name)}</option>`
+       ).join("")
+      }
+     </select>
+    </div>
+
+    <div class="full">
+     <label>Deskripsi</label>
+     <textarea id="taskDesc"></textarea>
+    </div>
+
+    <div class="full">
+     <button onclick="addTask()">Berikan tugas</button>
+    </div>
+   </div>
+   <hr>
+  `;
  }
- const list=db.tasks.filter(t=>manager||t.user===currentUser.id);
- const rows=list.map(t=>{
-  let worker=db.users.find(u=>u.id===t.user);
-  let action="—";
-  if(!manager&&t.status==="Dikerjakan")action=`<button onclick="submitTask(${t.id})">Ajukan selesai</button>`;
-  if(manager&&t.status==="Menunggu leader")action=`<button onclick="leaderApprove(${t.id})">Setujui leader</button>`;
-  if(currentUser.role==="owner"&&t.status==="Menunggu owner")action=`<button onclick="ownerApprove(${t.id})">Setujui owner</button>`;
-  return [safe(t.title),safe(worker?.name||"-"),`<span class="tag ${t.status==="Selesai"?"ok":""}">${t.status}</span>`,action];
+
+ const list = db.tasks.filter(t=>
+  isManager() || t.userId===currentUser.uid
+ );
+
+ const rows = list.map(t=>{
+  const worker = db.users.find(u=>u.id===t.userId);
+  let action = "—";
+
+  if(!isManager() && t.status==="Dikerjakan"){
+   action = `<button onclick="submitTask('${t.id}')">Ajukan selesai</button>`;
+  }
+
+  if(isManager() && t.status==="Menunggu leader"){
+   action = `<button onclick="leaderApprove('${t.id}')">Setujui leader</button>`;
+  }
+
+  if(currentUser.role==="owner" && t.status==="Menunggu owner"){
+   action = `<button onclick="ownerApprove('${t.id}')">Setujui owner</button>`;
+  }
+
+  return [
+   safe(t.title),
+   safe(worker?.name||"-"),
+   `<span class="tag ${t.status==="Selesai"?"ok":""}">${safe(t.status)}</span>`,
+   action
+  ];
  });
- el("content").innerHTML=panel("Manajemen tugas",html+table(["Tugas","Karyawan","Status","Aksi"],rows));
+
+ el("content").innerHTML =
+  panel("Manajemen tugas",html+table(
+   ["Tugas","Karyawan","Status","Aksi"],
+   rows
+  ));
 }
-function addTask(){
- const title=el("taskTitle").value.trim();
- if(!title)return alert("Isi judul tugas.");
- const user=Number(el("taskUser").value);
- if(!user)return alert("Belum ada akun karyawan.");
- db.tasks.push({id:Date.now(),title,desc:el("taskDesc").value,user,status:"Dikerjakan"});
- saveDB();tasks();
+
+async function addTask(){
+ const title = el("taskTitle").value.trim();
+ const userId = el("taskUser").value;
+
+ if(!title) return alert("Isi judul tugas.");
+ if(!userId) return alert("Belum ada akun karyawan.");
+
+ try{
+  await store.collection("tasks").add({
+   title,
+   desc:el("taskDesc").value,
+   userId,
+   status:"Dikerjakan",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  await openPage("Tugas");
+ }catch(e){
+  alert(friendlyError(e));
+ }
 }
+
+async function updateTask(id,status){
+ try{
+  await store.collection("tasks").doc(id).update({status});
+  await openPage("Tugas");
+ }catch(e){
+  alert(friendlyError(e));
+ }
+}
+
 function submitTask(id){
- const t=db.tasks.find(x=>x.id===id);
- if(t&&t.user===currentUser.id){t.status="Menunggu leader";saveDB();tasks();}
+ const t = db.tasks.find(x=>x.id===id);
+
+ if(t && t.userId===currentUser.uid){
+  updateTask(id,"Menunggu leader");
+ }
 }
+
 function leaderApprove(id){
- const t=db.tasks.find(x=>x.id===id);
- if(t&&currentUser.role!=="employee"){t.status="Menunggu owner";saveDB();tasks();}
+ if(isManager()) updateTask(id,"Menunggu owner");
 }
+
 function ownerApprove(id){
- const t=db.tasks.find(x=>x.id===id);
- if(t&&currentUser.role==="owner"){t.status="Selesai";saveDB();tasks();}
+ if(currentUser.role==="owner") updateTask(id,"Selesai");
 }
+
+// ========================================
+// ATTENDANCE PAGE
+// ========================================
+
 function attendance(){
- if(currentUser.role==="employee"){
-  const history=db.attendance.filter(a=>a.user===currentUser.id);
-  el("content").innerHTML=panel("Absensi karyawan",`
-   <p>Scan QR yang ditampilkan admin menggunakan kamera HP.</p>
-   <button onclick="scanQR()">Buka kamera</button>
-   <button class="secondary" onclick="stopScanner()">Tutup kamera</button>
-   <div id="reader"></div><p id="scanResult" class="muted"></p>
-  `)+panel("Riwayat absensi",table(["Jenis","Waktu"],history.map(a=>[a.type,safe(a.time)])));
+ if(!isManager()){
+  const history = db.attendance
+   .filter(a=>a.userId===currentUser.uid)
+   .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+
+  el("content").innerHTML =
+   panel(
+    "Absensi karyawan",
+    `
+     <p>Scan QR yang ditampilkan admin menggunakan kamera HP.</p>
+
+     <button onclick="scanQR()">Buka kamera</button>
+     <button class="secondary" onclick="stopScanner()">Tutup kamera</button>
+
+     <div id="reader"></div>
+     <p id="scanResult" class="muted"></p>
+    `
+   )+
+   panel(
+    "Riwayat absensi",
+    table(
+     ["Tanggal","Jenis","Waktu"],
+     history.map(a=>[
+      safe(a.date),
+      safe(a.type),
+      safe(a.time)
+     ])
+    )
+   );
+
  }else{
-  const history=db.attendance.map(a=>[safe(db.users.find(u=>u.id===a.user)?.name||"-"),a.type,safe(a.time)]);
-  el("content").innerHTML=panel("QR absensi",`
-   <p>Pilih QR untuk ditampilkan kepada karyawan.</p>
-   <button onclick="makeQR('Masuk')">QR Check-in</button>
-   <button onclick="makeQR('Pulang')">QR Check-out</button>
-   <div id="qrbox"></div><p id="qrInfo" class="muted"></p>
-  `)+panel("Riwayat absensi",table(["Nama","Jenis","Waktu"],history));
+  const history = [...db.attendance]
+   .sort((a,b)=>(b.date||"").localeCompare(a.date||""))
+   .map(a=>[
+    safe(db.users.find(u=>u.id===a.userId)?.name||"-"),
+    safe(a.date),
+    safe(a.type),
+    safe(a.time)
+   ]);
+
+  el("content").innerHTML =
+   panel(
+    "QR Absensi",
+    `
+     <p>Pilih jenis absensi. QR akan berganti otomatis setiap 30 detik.</p>
+
+     <button onclick="makeQR('Masuk')">QR Check-in</button>
+     <button class="secondary" onclick="makeQR('Pulang')">QR Check-out</button>
+     <button class="danger" onclick="stopQRRotation()">Hentikan QR</button>
+
+     <div class="qr-layout">
+      <div id="qrbox">QR belum dibuat</div>
+      <p id="qrInfo" class="muted">Pilih Check-in atau Check-out untuk mulai.</p>
+      <div id="qrCountdown" class="qr-countdown"></div>
+     </div>
+    `
+   )+
+   panel(
+    "Riwayat absensi seluruh karyawan",
+    table(
+     ["Nama","Tanggal","Jenis","Waktu"],
+     history
+    )
+   );
  }
 }
+
+// ========================================
+// QR GENERATOR - 30 SECONDS
+// ========================================
+
+function randomToken(){
+ const bytes = new Uint8Array(24);
+ crypto.getRandomValues(bytes);
+
+ return Array.from(bytes,b=>
+  b.toString(16).padStart(2,"0")
+ ).join("");
+}
+
+function stopQRRotation(){
+ if(qrTimer){
+  clearInterval(qrTimer);
+  qrTimer = null;
+ }
+
+ if(countdownTimer){
+  clearInterval(countdownTimer);
+  countdownTimer = null;
+ }
+
+ activeQRType = null;
+ qrBusy = false;
+
+ const box = el("qrbox");
+ if(box) box.innerHTML = "QR dihentikan";
+
+ const info = el("qrInfo");
+ if(info) info.textContent = "QR absensi dihentikan.";
+
+ const countdown = el("qrCountdown");
+ if(countdown) countdown.textContent = "";
+}
+
+async function publishRotatingQR(){
+ if(!isManager() || !activeQRType || qrBusy) return;
+
+ qrBusy = true;
+
+ try{
+  const token = randomToken();
+
+  // Masa berlaku token dibuat 30 detik.
+  const expiresAt = new Date(Date.now()+30000);
+
+  const ref = await store.collection("qrSessions").add({
+   token,
+   type:activeQRType,
+   expiresAt,
+   createdBy:currentUser.uid,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  // Pastikan halaman QR masih aktif.
+  const box = el("qrbox");
+  if(!box || !activeQRType) return;
+
+  box.innerHTML = "";
+
+  new QRCode(box,{
+   text:`YD30|${ref.id}|${token}|${activeQRType}`,
+   width:230,
+   height:230
+  });
+
+  const info = el("qrInfo");
+
+  if(info){
+   info.textContent =
+    `QR ${activeQRType} aktif. QR berganti otomatis setiap 30 detik.`;
+  }
+
+ }catch(e){
+  const info = el("qrInfo");
+  if(info) info.textContent = "Gagal membuat QR: "+friendlyError(e);
+
+ }finally{
+  qrBusy = false;
+ }
+}
+
 function makeQR(type){
- const box=el("qrbox");
- box.innerHTML="";
- if(!window.QRCode)return alert("QR library gagal dimuat. Periksa internet.");
- const token="YD|"+type+"|"+new Date().toISOString().slice(0,10);
- new QRCode(box,{text:token,width:210,height:210});
- el("qrInfo").textContent="QR "+type+" · tanggal "+new Date().toLocaleDateString("id-ID");
+ if(!isManager()){
+  return alert("Hanya admin dan pemilik yang dapat membuat QR.");
+ }
+
+ if(!window.QRCode){
+  return alert("Library QR gagal dimuat. Periksa koneksi internet.");
+ }
+
+ stopQRRotation();
+
+ activeQRType = type;
+
+ publishRotatingQR();
+
+ // Ganti QR setiap 30 detik.
+ qrTimer = setInterval(()=>{
+  publishRotatingQR();
+ },30000);
+
+ let seconds = 30;
+
+ const countdown = el("qrCountdown");
+
+ if(countdown){
+  countdown.textContent = seconds+" detik";
+ }
+
+ countdownTimer = setInterval(()=>{
+  seconds--;
+
+  if(seconds<=0) seconds=30;
+
+  const target = el("qrCountdown");
+  if(target) target.textContent = seconds+" detik";
+ },1000);
 }
-function scanQR(){
- if(!window.Html5Qrcode)return alert("Library kamera belum termuat. Periksa koneksi internet.");
- const reader=el("reader");
- scanner=new Html5Qrcode("reader");
- scanner.start(
-  {facingMode:"environment"},
-  {fps:10,qrbox:{width:230,height:230}},
-  decoded=>{
-   const parts=decoded.split("|");
-   const today=new Date().toISOString().slice(0,10);
-   if(parts.length!==3||parts[0]!=="YD"||parts[2]!==today||!["Masuk","Pulang"].includes(parts[1])){
-    el("scanResult").textContent="QR tidak valid.";
-    return;
-   }
-   db.attendance.push({user:currentUser.id,type:parts[1],time:new Date().toLocaleString("id-ID")});
-   saveDB();
-   stopScanner();
-   attendance();
-   alert("Absensi "+parts[1]+" tercatat.");
-  },
-  ()=>{}
- ).catch(()=>alert("Kamera gagal dibuka. Gunakan HTTPS atau localhost dan izinkan akses kamera."));
+
+// ========================================
+// QR SCANNER - EMPLOYEE PHONE
+// ========================================
+
+async function scanQR(){
+ if(!currentUser || isManager()){
+  return alert("Menu scan hanya untuk karyawan.");
+ }
+
+ if(!window.Html5Qrcode){
+  return alert("Library kamera belum dimuat.");
+ }
+
+ const reader = el("reader");
+
+ if(!reader) return;
+
+ scanner = new Html5Qrcode("reader");
+
+ let handled = false;
+
+ try{
+  await scanner.start(
+   {facingMode:"environment"},
+   {
+    fps:10,
+    qrbox:{width:230,height:230}
+   },
+
+   async decoded=>{
+    if(handled) return;
+
+    const parts = decoded.split("|");
+
+    if(
+     parts.length!==4 ||
+     parts[0]!=="YD30" ||
+     !["Masuk","Pulang"].includes(parts[3])
+    ){
+     el("scanResult").textContent = "QR tidak valid.";
+     return;
+    }
+
+    handled = true;
+
+    try{
+     const sessionRef = store.collection("qrSessions").doc(parts[1]);
+     const sessionSnap = await sessionRef.get();
+
+     if(!sessionSnap.exists){
+      throw new Error("QR tidak ditemukan atau sudah kedaluwarsa.");
+     }
+
+     const session = sessionSnap.data();
+
+     if(
+      session.token!==parts[2] ||
+      session.type!==parts[3] ||
+      !session.expiresAt ||
+      session.expiresAt.toDate()<=new Date()
+     ){
+      throw new Error("QR sudah kedaluwarsa. Scan QR terbaru.");
+     }
+
+     const date = todayKey();
+
+     // Satu kali check-in dan satu kali check-out per hari.
+     const attendanceId =
+      `${currentUser.uid}_${date}_${parts[3]}`;
+
+     const attendanceRef =
+      store.collection("attendance").doc(attendanceId);
+
+     await store.runTransaction(async transaction=>{
+      const existing = await transaction.get(attendanceRef);
+
+      if(existing.exists){
+       throw new Error(
+        "Absensi "+parts[3]+" hari ini sudah tercatat."
+       );
+      }
+
+      transaction.set(attendanceRef,{
+       userId:currentUser.uid,
+       type:parts[3],
+       date,
+       time:new Date().toLocaleString("id-ID"),
+       sessionId:parts[1],
+       qrToken:parts[2],
+       createdAt:firebase.firestore.FieldValue.serverTimestamp()
+      });
+     });
+
+     await stopScanner();
+     await openPage("Absensi");
+
+     alert("Absensi "+parts[3]+" berhasil tersimpan!");
+
+    }catch(e){
+     handled = false;
+
+     const result = el("scanResult");
+     if(result){
+      result.textContent = e.message || friendlyError(e);
+     }
+    }
+   },
+
+   ()=>{}
+  );
+
+ }catch(e){
+  alert("Kamera gagal dibuka. Gunakan HTTPS atau localhost dan izinkan akses kamera.");
+ }
 }
-function stopScanner(){
+
+async function stopScanner(){
  if(scanner){
-  const old=scanner;
-  scanner=null;
-  old.stop().then(()=>old.clear()).catch(()=>{});
+  const old = scanner;
+  scanner = null;
+
+  try{
+   await old.stop();
+   await old.clear();
+  }catch(e){
+   console.log("Scanner sudah berhenti.");
+  }
  }
 }
+
+// ========================================
+// REQUEST MANAGEMENT
+// ========================================
+
 function requests(){
- const manager=currentUser.role!=="employee";
- let form="";
- if(!manager){
-  form=`<h3>Buat pengajuan</h3>
-  <div class="formgrid">
-   <div><label>Jenis</label><select id="reqType"><option>Izin</option><option>Cuti</option><option>Lembur</option></select></div>
-   <div><label>Tanggal</label><input id="reqDate" type="date"></div>
-   <div class="full"><label>Keterangan</label><textarea id="reqReason"></textarea></div>
-   <div class="full"><button onclick="addRequest()">Kirim pengajuan</button></div>
-  </div><hr>`;
+ let form = "";
+
+ if(!isManager()){
+  form = `
+   <h3>Buat pengajuan</h3>
+
+   <div class="formgrid">
+    <div>
+     <label>Jenis</label>
+     <select id="reqType">
+      <option>Izin</option>
+      <option>Cuti</option>
+      <option>Lembur</option>
+     </select>
+    </div>
+
+    <div>
+     <label>Tanggal</label>
+     <input id="reqDate" type="date">
+    </div>
+
+    <div class="full">
+     <label>Keterangan</label>
+     <textarea id="reqReason"></textarea>
+    </div>
+
+    <div class="full">
+     <button onclick="addRequest()">Kirim pengajuan</button>
+    </div>
+   </div>
+   <hr>
+  `;
  }
- const list=db.requests.filter(r=>manager||r.user===currentUser.id);
- const rows=list.map(r=>{
-  const u=db.users.find(x=>x.id===r.user);
-  const action=manager&&r.status==="Menunggu"?`<button onclick="approveRequest(${r.id})">Setujui</button>`:"—";
-  return [safe(u?.name||"-"),r.type,safe(r.date),safe(r.reason),r.status,action];
+
+ const list = db.requests.filter(r=>
+  isManager() || r.userId===currentUser.uid
+ );
+
+ const rows = list.map(r=>{
+  const user = db.users.find(x=>x.id===r.userId);
+
+  const action =
+   isManager() && r.status==="Menunggu"
+   ? `<button onclick="approveRequest('${r.id}')">Setujui</button>`
+   : "—";
+
+  return [
+   safe(user?.name||currentUser.name),
+   safe(r.type),
+   safe(r.date),
+   safe(r.reason),
+   safe(r.status),
+   action
+  ];
  });
- el("content").innerHTML=panel("Pengajuan izin, cuti, dan lembur",form+table(["Nama","Jenis","Tanggal","Alasan","Status","Aksi"],rows));
+
+ el("content").innerHTML = panel(
+  "Pengajuan izin, cuti, dan lembur",
+  form+table(
+   ["Nama","Jenis","Tanggal","Alasan","Status","Aksi"],
+   rows
+  )
+ );
 }
-function addRequest(){
- const date=el("reqDate").value;
- const reason=el("reqReason").value.trim();
- if(!date||!reason)return alert("Lengkapi tanggal dan keterangan.");
- db.requests.push({id:Date.now(),user:currentUser.id,type:el("reqType").value,date,reason,status:"Menunggu"});
- saveDB();requests();
+
+async function addRequest(){
+ const date = el("reqDate").value;
+ const reason = el("reqReason").value.trim();
+
+ if(!date || !reason){
+  return alert("Lengkapi tanggal dan keterangan.");
+ }
+
+ try{
+  await store.collection("requests").add({
+   userId:currentUser.uid,
+   type:el("reqType").value,
+   date,
+   reason,
+   status:"Menunggu",
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+
+  await openPage("Pengajuan");
+
+  alert("Pengajuan berhasil dikirim.");
+
+ }catch(e){
+  alert(friendlyError(e));
+ }
 }
-function approveRequest(id){
- if(currentUser.role==="employee")return;
- const r=db.requests.find(x=>x.id===id);
- if(r){r.status="Disetujui";saveDB();requests();}
+
+async function approveRequest(id){
+ if(!isManager()) return;
+
+ try{
+  await store.collection("requests").doc(id).update({
+   status:"Disetujui"
+  });
+
+  await openPage("Pengajuan");
+
+ }catch(e){
+  alert(friendlyError(e));
+ }
 }
+
+// ========================================
+// EMPLOYEE LIST
+// ========================================
+
 function employees(){
- if(currentUser.role==="employee")return;
- const rows=db.users.map(u=>[
-  safe(u.name),safe(u.email),
-  `<span class="tag">${roleName(u.role)}</span>`
+ if(!isManager()) return;
+
+ const rows = db.users.map(u=>[
+  safe(u.name),
+  safe(u.email),
+  `<span class="tag">${safe(roleName(u.role))}</span>`
  ]);
- el("content").innerHTML=panel("Daftar karyawan",table(["Nama","Email","Peran"],rows));
+
+ el("content").innerHTML = panel(
+  "Daftar karyawan",
+  table(["Nama","Email","Peran"],rows)
+ );
 }
-function logout(){
- stopScanner();
- currentUser=null;
- el("app").style.display="none";
- el("loginPage").style.display="grid";
+
+// ========================================
+// LOGOUT
+// ========================================
+
+async function logout(){
+ stopQRRotation();
+ await stopScanner();
+ await auth.signOut();
+
+ currentUser = null;
+
+ el("app").style.display = "none";
+ el("loginPage").style.display = "grid";
+
  showLogin();
 }
 </script>
+
 </body>
 </html>
